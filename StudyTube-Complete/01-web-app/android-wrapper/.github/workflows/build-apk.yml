@@ -1,0 +1,52 @@
+name: Build DevTube APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Frontend dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Frontend build
+        run: npm run build
+
+      - name: Web assets ko android folder mein daalo
+        run: |
+          rm -rf android/assets/www
+          mkdir -p android/assets
+          cp -r dist android/assets/www
+
+      - name: Android SDK setup
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: APK build karo
+        working-directory: android
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: APK upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: DevTube-APK
+          path: android/build/DevTube.apk
+          if-no-files-found: error
