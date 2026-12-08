@@ -1,0 +1,6 @@
+{
+  "name": "DevTube",
+  "description": "Fast, responsive YouTube streaming experience with direct playback, search, playlists, channels, comments, and watch history across mobile and desktop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
